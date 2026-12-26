@@ -51,7 +51,7 @@ nav svg{display:block;margin:auto}
 #left{position:absolute;left:16px;display:flex;gap:8px}
 :focus-visible{outline:3px solid var(--key);outline-offset:3px;border-radius:8px}
 @media (max-aspect-ratio:1/1){
- .s{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:max(24px,7vh) 16px 60px;overflow-y:auto;overflow-x:hidden}
+ .s{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:max(24px,7vh) 16px 60px;overflow-y:auto;overflow-x:hidden;justify-content:safe center}
  .t{display:contents}.k{order:0;margin:0}h2{order:1;font-size:clamp(25px,8vw,60px)}
  .g{order:2;height:auto;flex:none;margin:0 -10px}.g svg{height:auto;aspect-ratio:1020/720}.src{order:3;margin-top:4px;font-size:clamp(12px,3.2vw,20px)}
  .cover{justify-content:center}h1{font-size:clamp(44px,14vw,104px)}.sub{margin:0;font-size:clamp(15px,4vw,26px)}
@@ -70,19 +70,16 @@ UC 데이비스, 뉴잉글랜드 저널 오브 메디신, 2024년 8월.</p><deta
 <nav aria-label="장 넘기기"><div id="left"><button id="stop" aria-label="움직임 멈추기"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M4 3H7.4V15H4ZM10.6 3H14V15H10.6Z"/></svg></button><button id="full" hidden>전체 화면</button></div><button id="prev" aria-label="앞 장"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3L5 9l6 6"/></svg></button><div id="dots"></div><span id="no" aria-live="polite"></span><button id="next" aria-label="다음 장"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3l6 6-6 6"/></svg></button></nav>
 <script>
 // 웹 PPT 공통 효과. 장면 코드보다 먼저 실행된다.
+// 원칙: 한 장에 계속 움직이는 건 하나만. 나머지는 나올 때 한 번 움직이고 멈춘다.
 // 화마다 다른 값은 그 화의 web-deck/make/fx.js 에서 FX.set({...})으로 정한다.
-const FX={still:false,n:'',sec:0,tone:{},key:{},quiet:{},under:{},over:{},
+const FX={still:false,n:'',sec:0,tone:{},key:{},quiet:{},flow:{},alive:{},under:{},over:{},
  set(o){for(const k in o)Object.assign(FX[k],o[k])},
  BEAT:1.15, // 심장 한 번(쿵떡) 걸리는 초
  // 쿵(크게) 떡(작게). 0~1
  beat(d=0){if(FX.still||FX.quiet[FX.n])return 0;const s=FX.sec-d-(SCENES[FX.n].end||5)*.62;if(s<0)return 0;const q=s%FX.BEAT,b=(a,w)=>q>a&&q<a+w?Math.pow(Math.sin(Math.PI*(q-a)/w),2):0;return b(0,.24)+.55*b(.27,.26)},
- // 박동 뒤로 퍼지는 물결: 0~1, 쉬는 때는 -1
- wave(d=0){if(FX.still||FX.quiet[FX.n])return-1;const s=FX.sec-d-(SCENES[FX.n].end||5)*.62;return s<0?-1:Math.min(1,(s%FX.BEAT)/.85)},
  // 핵심 숫자 하나만 뛴다. FX.key에 적은 글자와 똑같아진 순간부터(다 세어 올라간 다음)
  tx(f,x,y,s,o={}){const base=f(x,y,s,o);if(!FX.key[FX.n]||String(s)!==FX.key[FX.n]||(o.z||0)<40||FX.still||FX.quiet[FX.n])return base;
-  const a=Math.min(.13,8.5/o.z),q=FX.wave(),w=(k,c,e='')=>`<g style="transform-box:fill-box;transform-origin:center;transform:scale(${k.toFixed(4)})"${e}>${c}</g>`;
-  const echo=q<0||q>=1?'':w(1+a*2.4*q,f(x,y,s,o),` aria-hidden="true" opacity="${(.17*(1-q)).toFixed(3)}"`);
-  return echo+w(1+a*FX.beat(),base)},
+  return`<g style="transform-box:fill-box;transform-origin:center;transform:scale(${(1+Math.min(.13,8.5/o.z)*FX.beat()).toFixed(4)})">${base}</g>`},
  // 선: k만큼 그어지고(0~1), 다 그어지면 빛이 선을 따라 달린다
  line(d,c,k=1,o={}){if(k<=0)return'';const w=o.w||5,P=`<path d="${d}" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1"`;
   let r=`${P} stroke="${c}" stroke-width="${w}" stroke-opacity="${o.op??1}" stroke-dasharray="${k.toFixed(4)} 2"/>`;
@@ -107,13 +104,13 @@ const HOLD=1.2,OUT=0.5;let T=7,END=5; // 장면마다 loop(한 바퀴 초)와 en
 const cl=x=>Math.max(0,Math.min(1,x)),out=x=>1-Math.pow(1-x,3),back=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,4);
 let t=0;
 const p=(s,d,e=out)=>t<HOLD?1:t<HOLD+OUT?1-Math.pow((t-HOLD)/OUT,2):e(cl((t-HOLD-OUT-s)/d));
-const wob=(k,ph=0)=>Math.sin(2*Math.PI*(k*t/T)+ph); // 끝과 처음이 이어지는 흔들림
+const wob=(k,ph=0)=>!FX.alive[FX.n]?0:Math.sin(2*Math.PI*(k*t/T)+ph); // 끝과 처음이 이어지는 흔들림
 const tx=(...a)=>FX.tx(tx0,...a);const tx0=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.z||26}" font-weight="${o.w||500}" fill="${o.c||C.ink}" text-anchor="${o.a||'start'}" ${o.op!=null?`opacity="${o.op}"`:''} letter-spacing="${o.ls||'-0.4'}">${s}</text>`;
 const ml=(x,y,ls,o={})=>ls.map((s,i)=>tx(x,y+i*(o.lh||(o.z||26)*1.42),s,o)).join('');
 const rr=(x,y,w,h,r,f,ex='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${r}" fill="${f}" ${ex}/>`;
 const g=(x,y,s,c,r=0)=>s<.02?'':`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${c}</g>`;
 // 다 그려진 뒤에도 살아 있게: 멈춘 동안 두 번 지나가는 빛(sweep은 -1 또는 0~1)
-const idle=()=>FX.still?-1:t<HOLD?t+T-END:t>=END?t-END:-1;
+const idle=()=>-1;
 const sweep=()=>{const i=idle();return i<0?-1:(i/((T-END+HOLD)/2))%1};
 const glow=(x,y,w,h)=>{const q=sweep();if(q<0||w<20)return'';const c=-60+1180*q;let o='';[[60,.05],[50,.05],[40,.06],[30,.06],[20,.07],[10,.07]].forEach(a=>{const l=Math.max(x,c-a[0]),r=Math.min(x+w-3,c+a[0]);if(r>l)o+=`<rect x="${l}" y="${y}" width="${r-l}" height="${h}" fill="#fff" opacity="${a[1]}"/>`});return o};
 const bar=(x,y,w,h,f)=>w<1?'':solid(x,y,w,h,f)+(f==C.card||f==C.bg?'':glow(x,y,w,h));
@@ -247,23 +244,17 @@ sum:{stage(){let o='';const L=[['해킹','일의 80~90%를 AI가 했다','해커
 window.stageSVG=(n,sec,label)=>{T=SCENES[n].loop||7;END=SCENES[n].end||5;t=HOLD+OUT+sec;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 200 1020 720" role="img" aria-label="${label}">${SCENES[n].stage()}</svg>`};
 
 
-// 3화 웹 PPT의 효과 자리. 도구 설명은 web-ppt-kit/README.md
+// 3화 웹 PPT의 효과 자리. 한 장에 계속 움직이는 건 하나만. 도구 설명은 web-ppt-kit/README.md
 FX.set({
 tone:{hack:'dark',cyber:'dark',bias:'dark'}, // 어둠 이야기는 어두운 바탕
-key:{hack:'80~90%',cyber:'+19.5%',voice:'97%',learn:'-17%',bias:'46.5%',breast:'80.5%',drug:'약 2억 개',news:'+2.3%'},
-under:{
- cover(){const k=p(.9,1.1);return[['M150 300C230 300 250 400 330 440','#26378F',0],['M930 300C850 300 830 400 750 440','#FFC93C',.3],['M140 800C220 800 240 720 330 690','#3355FF',.6],['M940 800C860 800 840 720 750 690','#FF5B4A',.9]].map(a=>FX.line(a[0],a[1],k,{w:7,ph:a[2],v:.5,len:.3})).join('')}},
+flow:{cover:1,sum:1}, // 두 줄기 선은 처음과 끝에만
+alive:{voice:1}, // 목소리 물결이 주인공
+key:{hack:'80~90%',cyber:'+19.5%',learn:'-17%',breast:'80.5%',drug:'약 2억 개',news:'+2.3%'},
 over:{
- cover(){const k=p(.8,1.4),R=290,r=wob(1)*7;return`<g transform="translate(540 560) rotate(${r})">${FX.line(`M0 ${-R}A${R/2} ${R/2} 0 0 0 0 0A${R/2} ${R/2} 0 0 1 0 ${R}`,'#FFC93C',0)}${FX.beam(-R,-R,2*R,2*R,R,'#FFC93C',k,{v:.14})}${FX.beam(-R,-R,2*R,2*R,R,'#3355FF',k,{v:.14,ph:.5})}</g>`},
- hack(){const k=p(.1,1.6);let d='';for(let i=0;i<9;i++)d+=(i?'L':'M')+(130+i*91)+' '+(268.4+wob(5,-i*.6)*4).toFixed(1);return FX.line(d,'#FF5B4A',k*.98+(k>=1?.02:0),{w:4,op:.55,lc:'#FFC93C',lw:2,v:.45,len:.1})+FX.beam(690,484,300,112,28,'#3355FF',p(2.2,.6),{v:.2})},
- cyber(){const k=p(2,.7),q=p(2.3,.7);return FX.dots('M322 371.5H605','#17204D',k,{w:4,gap:[1,13],v:20})+FX.line('M340 352C372 346 392 336 418 312','#FF5B4A',q,{w:7,lc:'#FFC93C',v:.7,len:.3})+FX.arrow(420,310,-46,'#FF5B4A',q)+FX.beam(60,722,960,180,28,'#fff',p(2.6,.6))},
- voice(){return FX.beam(550,212,470,690,32,'#fff',p(1.4,.6),{v:.12})},
- learn(){const k=p(1.9,.7);return FX.beam(60,716,960,188,28,'#fff',p(2.7,.6))+FX.line('M88 512H502','#17204D',k,{w:3,op:0,lc:'#FF5B4A',lw:2})+FX.line('M578 512H992','#17204D',k,{w:3,op:0,lc:'#3355FF',lw:2,ph:.5})},
- bias(){const k=p(2.1,.8);return FX.line('M993 336H1002Q1006 336 1006 342V494Q1006 501 1000 501H994','#FF5B4A',k,{w:5,lc:'#FFC93C',v:.5,len:.25})+FX.beam(60,706,960,196,28,'#fff',p(2.4,.6))},
- breast(){return FX.beam(60,226,470,400,28,'#FF5B4A',p(1.4,.5),{v:.14})},
- drug(){const k=p(2.6,.7);return FX.beam(60,212,470,500,32,'#FF5B4A',p(1.2,.5),{v:.13})+FX.beam(550,212,470,500,32,'#fff',p(2.2,.5),{v:.13,ph:.5})},
- news(){const k=p(2.7,1);return FX.beam(60,608,960,294,28,'#FFC93C',p(2.2,.7))},
- sum(){let o='';for(let i=0;i<6;i++){const k=p(.7+i*.28,.7),y=326+i*104,q=FX.still?0:Math.max(0,1-Math.abs(((FX.sec*.55)%1.9)*4.2-i-.6)*1.1);o+=FX.line(`M540 ${y-46}A46 46 0 1 1 539.9 ${y-46}Z`,'#3355FF',k,{w:4,light:0})+(q>0&&k>=1?`<circle cx="540" cy="${y}" r="${46+q*7}" fill="none" stroke="#FF5B4A" stroke-width="7" opacity="${q.toFixed(3)}"/>`:'')}return o}}});
+ // 늘어난 만큼 화살표가 한 번 그어지고 멈춘다
+ cyber(){const q=p(1.5,.8);return FX.line('M340 352C372 346 392 336 418 312','#FF5B4A',q,{w:7,light:0})+FX.arrow(420,310,-46,'#FF5B4A',q)},
+ // 17.7%에서 46.5%로 이어지는 선
+ bias(){return FX.line('M993 336H1002Q1006 336 1006 342V494Q1006 501 1000 501H994','#FF5B4A',p(2.1,.8),{w:5,lc:'#FFC93C',v:.5,len:.25})}}});
 
 </script>
 <script>
@@ -289,17 +280,17 @@ $('stop').onclick=()=>{stop=!stop;$('stop').setAttribute('aria-label',stop?'다�
 const mix=(a,b,k)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k))})`,BG=[[228,238,255],[16,23,63]];
 const pos=()=>D.scrollLeft/D.clientWidth;
 const move=()=>{const x=pos(),i=Math.max(0,Math.min(N-1,Math.floor(x))),f=x-i,j=Math.min(N-1,i+1),e=f*f*(3-2*f);const c=mix(BG[+dark[i]],BG[+dark[j]],e);document.documentElement.style.setProperty('--bg',c);
- S.forEach((s,n)=>{const d=n-x,g=s.querySelector('.g');g.style.transform=calm()||Math.abs(d)<.002||Math.abs(d)>1.1?'':`translateX(${(d*14).toFixed(2)}%) scale(${(1-Math.min(1,Math.abs(d))*.1).toFixed(4)})`});set(Math.round(x))};
+ S.forEach((s,n)=>{const d=n-x,g=s.querySelector('.g');g.style.transform=calm()||Math.abs(d)<.002||Math.abs(d)>1.1?'':`translateX(${(d*6).toFixed(2)}%)`});set(Math.round(x))};
 D.addEventListener('scroll',move,{passive:true});
 addEventListener('resize',()=>{D.scrollLeft=cur*D.clientWidth;size()});
 addEventListener('keydown',e=>{if(e.target.closest('summary,a,button')&&(e.key===' '||e.key==='Enter'))return;const k={ArrowRight:1,PageDown:1,' ':1,ArrowLeft:-1,PageUp:-1}[e.key];if(k){e.preventDefault();go(cur+k)}else if(e.key==='Home')go(0);else if(e.key==='End')go(N-1);else if(e.key==='Escape')document.querySelectorAll('details[open]').forEach(d=>d.open=false)});
 if(document.fullscreenEnabled){$('full').hidden=false;$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});document.addEventListener('fullscreenchange',()=>$('full').textContent=document.fullscreenElement?'작게 보기':'전체 화면')}
-// 두 줄기 선(파랑 미카엘, 산호 소연이): 장마다 모양이 이어지며 바뀌고, 심장 박동이 선을 타고 지나간다. 글씨가 없는 빈자리로만 지나간다
+// 두 줄기 선(파랑 미카엘, 산호 소연이): FX.flow에 적은 장에만. 장마다 모양이 이어지며 바뀌고, 심장 박동이 선을 타고 지나간다. 글씨가 없는 빈자리로만 지나간다
 const cv=$('fxline'),cx=cv.getContext('2d');let W=0,H=0,R=1,room=[];
 const size=()=>{R=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*R;cv.height=H*R;const tall=W<=H;
  room=S.map((s,i)=>{const o=s.getBoundingClientRect(),b=q=>{const e=s.querySelector(q);return e&&e.getBoundingClientRect()},nav=H-$('prev').parentNode.offsetHeight,src=b('.src'),h=b('.sub')||b('h2');let a,z;
   if(tall){a=Math.max((src||h).bottom,b('.g').bottom)-o.top;z=nav}else{a=h.bottom-o.top;z=src?src.top-o.top:nav}
-  const over=tall&&s.scrollHeight>s.clientHeight+2,gap=z-a;return{y:(a+z)/2,a:over||gap<34?0:Math.min(gap*.26,H*.12),up:!tall&&s.classList.contains('cover')?H*.3:0,q:!!FX.quiet[s.dataset.n]}})};
+  const over=tall&&s.scrollHeight>s.clientHeight+2,gap=z-a;return{y:(a+z)/2,a:over||gap<34||!FX.flow[s.dataset.n]?0:Math.min(gap*.26,H*.12),up:!tall&&s.classList.contains('cover')?H*.3:0,q:!!FX.quiet[s.dataset.n]}})};
 const gs=(d,m,w)=>Math.exp(-Math.pow((d-m)/w,2)),ecg=d=>.12*gs(d,-.11,.03)-.22*gs(d,-.026,.009)+1.25*gs(d,0,.011)-.42*gs(d,.028,.011)+.22*gs(d,.12,.04);
 const line=now=>{cx.setTransform(R,0,0,R,0,0);cx.clearRect(0,0,W,H);const x=pos(),i=Math.max(0,Math.min(N-1,Math.floor(x))),f=x-i,e=f*f*(3-2*f),A=room[i],B=room[Math.min(N-1,i+1)];if(!A)return;
  const m=(a,b)=>a+(b-a)*e,y0=m(A.y,B.y),am=m(A.a,B.a),up=m(A.up,B.up),op=Math.min(1,am/14),q=m(+A.q,+B.q),dk=m(+dark[i],+dark[Math.min(N-1,i+1)]),tm=calm()?0:now/1000;if(op<.03)return;
