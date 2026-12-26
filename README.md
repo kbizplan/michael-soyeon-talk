@@ -9,6 +9,7 @@
 | 4화 | [너 말고 다른 AI는 어때?](https://kbizplan.github.io/michael-soyeon-talk/04/) | `04/index.html` |
 | 5화 | [그래서 우리는? AI 시대, 사람은 어떻게 살아가야 할까](https://kbizplan.github.io/michael-soyeon-talk/05/) | `05/index.html` |
 | 6화 | [AI 시대 아이들 교육](https://kbizplan.github.io/michael-soyeon-talk/06/) | `06/index.html` |
+| 7화 | [빨간 넥타이를 맸다는 AI: AI도 거짓말을 할까](https://kbizplan.github.io/michael-soyeon-talk/07/) | `07/index.html` |
 | 11화 | [AI에게도 마음이 있을까](https://kbizplan.github.io/michael-soyeon-talk/11/) | `11/index.html` |
 | 12화 | [10년 뒤에도 불러 줄래? AI와 사는 2037년의 하루](https://kbizplan.github.io/michael-soyeon-talk/12/) | `12/index.html` |
 | 13화 | [오늘도 쉼표로 남긴다, 거꾸로 걸어 본 열두 화](https://kbizplan.github.io/michael-soyeon-talk/13/) | `13/index.html` |
