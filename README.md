@@ -11,6 +11,7 @@
 | 6화 | [AI 시대 아이들 교육](https://kbizplan.github.io/michael-soyeon-talk/06/) | `06/index.html` |
 | 7화 | [빨간 넥타이를 맸다는 AI: AI도 거짓말을 할까](https://kbizplan.github.io/michael-soyeon-talk/07/) | `07/index.html` |
 | 8화 | [너, 나를 얼마나 알아? AI와 내 개인정보](https://kbizplan.github.io/michael-soyeon-talk/08/) | `08/index.html` |
+| 9화 | [이 노래, 누구 거야? AI 창작과 저작권](https://kbizplan.github.io/michael-soyeon-talk/09/) | `09/index.html` |
 | 11화 | [AI에게도 마음이 있을까](https://kbizplan.github.io/michael-soyeon-talk/11/) | `11/index.html` |
 | 12화 | [10년 뒤에도 불러 줄래? AI와 사는 2037년의 하루](https://kbizplan.github.io/michael-soyeon-talk/12/) | `12/index.html` |
 | 13화 | [오늘도 쉼표로 남긴다, 거꾸로 걸어 본 열두 화](https://kbizplan.github.io/michael-soyeon-talk/13/) | `13/index.html` |
