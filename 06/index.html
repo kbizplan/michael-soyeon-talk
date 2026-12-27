@@ -27,7 +27,7 @@ h1 em,h2 em{background:linear-gradient(currentColor,currentColor) 0 100%/0 .055e
 @keyframes fade{from{opacity:0}}
 .still *{animation:none!important;transition:none!important}
 .sub{font-size:max(15px,calc(var(--u)*1.55));line-height:1.6;color:var(--sub);margin:calc(var(--u)*2) 0 0}
-.cover .t{justify-content:center}
+.cover .t{justify-content:center}.cover .t:has(.src)::before{content:'';margin-top:auto}
 .warm{--key:var(--coral)}
 .cover.sun h1 em{color:var(--coral)}.cover.sun h1 i{color:var(--blue)}
 .who{display:flex;gap:calc(var(--u)*.6);margin:calc(var(--u)*2.6) 0 calc(var(--u)*-.9)}.who svg{width:max(52px,calc(var(--u)*5.4));height:auto}
@@ -54,9 +54,12 @@ nav svg{display:block;margin:auto}
  .s{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:max(24px,7vh) 16px 60px;overflow-y:auto;overflow-x:hidden;justify-content:safe center}
  .t{display:contents}.k{order:0;margin:0}h2{order:1;font-size:clamp(25px,8vw,60px)}
  .g{order:2;height:auto;flex:none;margin:0 -10px}.g svg{height:auto;aspect-ratio:1020/720}.src{order:3;margin-top:4px;font-size:clamp(12px,3.2vw,20px)}
- .cover{justify-content:center}h1{font-size:clamp(44px,14vw,104px)}.who{margin:4px 0 -8px;order:0}.cover h1{order:0}.sub{margin:0;font-size:clamp(15px,4vw,26px)}
+ .cover .t:has(.src)::before{display:none} .cover{justify-content:center}h1{font-size:clamp(44px,14vw,104px)}.who{margin:4px 0 -8px;order:0}.cover h1{order:0}.sub{margin:0;font-size:clamp(15px,4vw,26px)}
  #dots,#full{display:none}#no{position:static;min-width:64px;text-align:center}
 }
+
+/* 눕힌 휴대폰: 출처가 있는 첫 장은 캐릭터를 빼서 자리를 만든다 */
+@media (max-height:480px) and (min-aspect-ratio:1/1){.cover:has(.src) .who{display:none}}
 </style></head><body>
 <main id="deck" tabindex="0" aria-label="자료 열 장">
 <section class="s cover" data-n="cover" data-l="질문을 쏟아 내는 아이와 미카엘, 소연이"><div class="t"><h1>답보다<br><em>질문</em></h1><p class="sub">미카엘과 소연이의 수다, 6화 자료<br>2026년 12월 27일 확인</p></div><div class="g"></div></section><section class="s" data-n="ask" data-l="영국의 네 살 여자아이들이 집에서 엄마에게 한 시간에 26번, 유치원에서 선생님에게 2번 질문했다. 규모가 작은 연구다"><div class="t"><p class="k">첫째, 아이들의 질문은 어디로 갔나</p><h2>집에서는 한 시간에 <em>26번</em>, 유치원에서는 2번</h2><div class="src"><p>출처: 바버라 티저드와 마틴 휴스, Young Children Learning, 1984년. 책을 소개한 글로 확인.</p><details><summary>원문 보기</summary><div class="memo"><a href="https://www.nzcer.org.nz/system/files/journals/ECFolio_2_1986_003_0.pdf" target="_blank" rel="noopener">nzcer.org.nz</a> , <a href="https://www.j-ces.com/index.php/jces/article/download/117/73" target="_blank" rel="noopener">j-ces.com</a></div></details></div></div><div class="g"></div></section><section class="s" data-n="seoul" data-l="AI가 써 준 답을 그대로 과제로 낸 적이 있다 약 53%, 스스로 생각하는 능력이 줄어든 것 같다 약 57%"><div class="t"><p class="k">둘째, AI가 답을 다 주면</p><h2>절반 넘게 AI 답을 <em>그대로</em> 내 봤다</h2><div class="src"><p>출처: 전국교직원노동조합 서울지부, 2026년 6월 29일~8월 27일.
@@ -77,9 +80,9 @@ AI마다 쓸 수 있는 나이가 다르니 먼저 확인하기.</p></div></div>
 const TINT={b:'#E6ECF5',r:'#F8EAE6',y:'#F7EFDC'};
 const FX={still:false,n:'',sec:0,tone:{},key:{},quiet:{},alive:{},warm:{},sun:0,who:0,under:{},over:{},
  set(o){for(const k in o)if(!(k in FX))console.warn('없는 효과 자리: '+k);else typeof o[k]==='object'?Object.assign(FX[k],o[k]):FX[k]=o[k]},
- BEAT:1.5, // 심장 한 번(쿵떡) 걸리는 초
+ BEAT:1, // 심장 한 번(쿵떡) 걸리는 초. 미카엘 기준: 사람 심장처럼 1초에 한 번(2026-12-27)
  // 쿵(크게) 떡(작게). 0~1
- beat(d=0){if(FX.still||FX.quiet[FX.n])return 0;const s=FX.sec-d-(SCENES[FX.n].end||5)*.62;if(s<0)return 0;const q=s%FX.BEAT,b=(a,w)=>q>a&&q<a+w?Math.pow(Math.sin(Math.PI*(q-a)/w),2):0;return b(0,.32)+.55*b(.34,.34)},
+ beat(d=0){if(FX.still||FX.quiet[FX.n])return 0;const s=FX.sec-d-(SCENES[FX.n].end||5)*.62;if(s<0)return 0;const q=s%FX.BEAT,b=(a,w)=>q>a&&q<a+w?Math.pow(Math.sin(Math.PI*(q-a)/w),2):0;return b(0,.3)+.3*b(.3,.3)},
  // 그림 하나를 심장처럼 뛰게. (x,y)를 가운데로
  pul(x,y,c,a=.06){return`<g transform="translate(${x} ${y}) scale(${(1+a*FX.beat()).toFixed(4)}) translate(${-x} ${-y})">${c}</g>`},
  // 다 자란 막대 옆에 진짜 숫자만 스르르 나온다. 세는 중인 틀린 숫자는 안 보인다
