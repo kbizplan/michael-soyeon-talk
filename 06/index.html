@@ -54,12 +54,15 @@ nav svg{display:block;margin:auto}
  .s{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:max(24px,7vh) 16px 60px;overflow-y:auto;overflow-x:hidden;justify-content:safe center}
  .t{display:contents}.k{order:0;margin:0}h2{order:1;font-size:clamp(25px,8vw,60px)}
  .g{order:2;height:auto;flex:none;margin:0 -10px}.g svg{height:auto;aspect-ratio:1020/720}.src{order:3;margin-top:4px;font-size:clamp(12px,3.2vw,20px)}
- .cover .t:has(.src)::before{display:none} .cover{justify-content:center}h1{font-size:clamp(44px,14vw,104px)}.who{margin:4px 0 -8px;order:0}.cover h1{order:0}.sub{margin:0;font-size:clamp(15px,4vw,26px)}
+ .cover .t:has(.src)::before{display:none} .cover{justify-content:safe center}h1{font-size:clamp(44px,14vw,104px)}.who{margin:4px 0 -8px;order:0}.cover h1{order:0}.sub{margin:0;font-size:clamp(15px,4vw,26px)}
  #dots,#full{display:none}#no{position:static;min-width:64px;text-align:center}
 }
 
 /* 눕힌 휴대폰: 출처가 있는 첫 장은 캐릭터를 빼서 자리를 만든다 */
 @media (max-height:480px) and (min-aspect-ratio:1/1){.cover:has(.src) .who{display:none}}
+/* 작은 휴대폰: 첫 장이 넘치면 캐릭터를 빼고, 글이 아래 단추에 겹쳐 보이지 않게 단추 줄에 바탕을 깐다 */
+@media (max-aspect-ratio:1/1){nav{background:var(--bg)}}
+@media (max-aspect-ratio:1/1) and (max-height:760px){.cover:has(.src) .who{display:none}.cover:has(.src){padding-top:24px;gap:12px}.cover:has(.src) h1{font-size:clamp(38px,11.5vw,60px)}}
 </style></head><body>
 <main id="deck" tabindex="0" aria-label="자료 열 장">
 <section class="s cover" data-n="cover" data-l="질문을 쏟아 내는 아이와 미카엘, 소연이"><div class="t"><h1>답보다<br><em>질문</em></h1><p class="sub">미카엘과 소연이의 수다, 6화 자료<br>2026년 12월 27일 확인</p></div><div class="g"></div></section><section class="s" data-n="ask" data-l="영국의 네 살 여자아이들이 집에서 엄마에게 한 시간에 26번, 유치원에서 선생님에게 2번 질문했다. 규모가 작은 연구다"><div class="t"><p class="k">첫째, 아이들의 질문은 어디로 갔나</p><h2>집에서는 한 시간에 <em>26번</em>, 유치원에서는 2번</h2><div class="src"><p>출처: 바버라 티저드와 마틴 휴스, Young Children Learning, 1984년. 책을 소개한 글로 확인.</p><details><summary>원문 보기</summary><div class="memo"><a href="https://www.nzcer.org.nz/system/files/journals/ECFolio_2_1986_003_0.pdf" target="_blank" rel="noopener">nzcer.org.nz</a> , <a href="https://www.j-ces.com/index.php/jces/article/download/117/73" target="_blank" rel="noopener">j-ces.com</a></div></details></div></div><div class="g"></div></section><section class="s" data-n="seoul" data-l="AI가 써 준 답을 그대로 과제로 낸 적이 있다 약 53%, 스스로 생각하는 능력이 줄어든 것 같다 약 57%"><div class="t"><p class="k">둘째, AI가 답을 다 주면</p><h2>절반 넘게 AI 답을 <em>그대로</em> 내 봤다</h2><div class="src"><p>출처: 전국교직원노동조합 서울지부, 2026년 6월 29일~8월 27일.
@@ -104,8 +107,11 @@ const FX={still:false,n:'',sec:0,tone:{},key:{},quiet:{},alive:{},warm:{},sun:0,
  arrow(x,y,a,c,k=1,s=1){return k<1?'':`<path d="M-15 -11L0 0L-15 11" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" transform="translate(${x} ${y}) rotate(${a}) scale(${s})"/>`},
  // 큰 상자에 옅은 그림자
  finish(s){return s.replace(/<rect x="([-\d.e]+)" y="([-\d.e]+)" width="([\d.e+-]+)" height="([\d.e+-]+)" rx="([\d.]+)" fill="#\w+"/g,(m,x,y,w,h,r)=>+w<300||+h<80?m:`<rect x="${+x+3}" y="${+y+6}" width="${w-6}" height="${h}" rx="${r}" fill="#252D44" opacity=".05"/>${m}`)},
+ phone:()=>matchMedia('(max-aspect-ratio:1/1)').matches,
  stage(n,sec,label){FX.n=n;FX.sec=sec;const S=SCENES[n];T=S.loop||7;END=S.end||5;t=HOLD+OUT+sec;
-  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 200 1020 720" role="img" aria-label="${label}">${FX.under[n]?FX.under[n]():''}${FX.finish(S.stage())}${FX.over[n]?FX.over[n]():''}</svg>`}};
+  // 세운 휴대폰에서만 더 크게 그리고 싶은 장(표처럼 글이 많은 장)은 장면에 tall(){return[너비,높이]}를 적는다. 시작점은 같은 (30,200)
+  const V=S.tall&&FX.phone()?S.tall():[1020,720];
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 200 ${V[0]} ${V[1]}" style="aspect-ratio:${V[0]}/${V[1]}" role="img" aria-label="${label}">${FX.under[n]?FX.under[n]():''}${FX.finish(S.stage())}${FX.over[n]?FX.over[n]():''}</svg>`}};
 // 6화 통계 인포그래픽 3장. window.draw(이름, 시간(초), 무대만 그릴지)로 한 장면씩 그린다.
 // 숫자나 문구를 바꾸려면 아래 SCENES 안만 고치면 된다.
 const C={bg:'#EEF1F6',ink:'#252D44',sub:'#5A6378',blue:'#4A6BA8',coral:'#C2534C',sun:'#E8C987',pale:'#D6DDE9',card:'#FFFFFF',mint:'#6BA595',skin:'#F6D9C6'};
@@ -260,7 +266,7 @@ const pos=()=>D.scrollLeft/D.clientWidth;
 const move=()=>{const x=pos(),i=Math.max(0,Math.min(N-1,Math.floor(x))),f=x-i,j=Math.min(N-1,i+1),e=f*f*(3-2*f);const c=mix(BG[+dark[i]],BG[+dark[j]],e);document.documentElement.style.setProperty('--bg',c);
  S.forEach((s,n)=>{const d=n-x,g=s.querySelector('.g');g.style.transform=calm()||Math.abs(d)<.002||Math.abs(d)>1.1?'':`translateX(${(d*6).toFixed(2)}%)`});set(Math.round(x))};
 D.addEventListener('scroll',move,{passive:true});
-addEventListener('resize',()=>{D.scrollLeft=cur*D.clientWidth});
+let ph=FX.phone();addEventListener('resize',()=>{D.scrollLeft=cur*D.clientWidth;if(ph!==FX.phone()){ph=!ph;const st=FX.still;FX.still=true;S.forEach((s,i)=>paint(i,60));FX.still=st}}); // 휴대폰을 돌리면 다시 그린다
 addEventListener('keydown',e=>{if(e.target.closest('summary,a,button')&&(e.key===' '||e.key==='Enter'))return;const k={ArrowRight:1,PageDown:1,' ':1,ArrowLeft:-1,PageUp:-1}[e.key];if(k){e.preventDefault();go(cur+k)}else if(e.key==='Home')go(0);else if(e.key==='End')go(N-1);else if(e.key==='Escape')document.querySelectorAll('details[open]').forEach(d=>d.open=false)});
 if(document.fullscreenEnabled){$('full').hidden=false;$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});document.addEventListener('fullscreenchange',()=>$('full').textContent=document.fullscreenElement?'작게 보기':'전체 화면')}
 const tick=n=>{requestAnimationFrame(tick);if(calm()||document.hidden)return;const e=(n-t0)/1000;if(n-last<(e<5?15:30))return;last=n;paint(cur,Math.max(0,e))};
